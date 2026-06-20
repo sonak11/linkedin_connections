@@ -41,6 +41,7 @@ async def get_top_prospects(
                 contact_recent_post=contact.last_post_content,
                 is_rutgers_alum=contact.is_rutgers_alum,
                 is_recruiter=contact.is_recruiter,
+                ai_ml_team=contact.ai_ml_team,
             )
             prospects.append(
                 ProspectScore(

@@ -31,9 +31,6 @@ class Settings(BaseSettings):
     MIN_DELAY_SECONDS: float = 2.0
     MAX_DELAY_SECONDS: float = 8.0
 
-    # Redis (for task queue)
-    REDIS_URL: str = "redis://localhost:6379/0"
-
     # Security
     SECRET_KEY: str = "change-me-in-production-use-32-char-minimum"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 7  # 7 days

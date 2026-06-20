@@ -11,7 +11,7 @@ from loguru import logger
 
 from app.models.company import Company
 from app.models.job_listing import JobListing
-from app.services.ai_service import score_job_match
+from app.services.ai_service import score_job_match, score_job_match_free
 
 TARGET_COMPANIES = [
     {"name": "Morgan Stanley", "domain": "morganstanley.com", "careers_url": "https://careers.morganstanley.com"},
@@ -204,15 +204,17 @@ class DiscoveryAgent:
                 if existing.scalar_one_or_none():
                     continue
 
-            # AI match scoring
+            # Match scoring — keyword-based (free) with optional Claude upgrade
             match_data = {}
-            if job.get("raw_description"):
-                try:
-                    match_data = await score_job_match(
-                        job["title"], job["raw_description"], company_name
-                    )
-                except Exception as e:
-                    logger.warning(f"Match scoring failed: {e}")
+            try:
+                match_data = await score_job_match(
+                    job["title"], job.get("raw_description", ""), company_name
+                )
+            except Exception as e:
+                logger.warning(f"Match scoring failed, using keyword fallback: {e}")
+                match_data = score_job_match_free(
+                    job["title"], job.get("raw_description", ""), company_name
+                )
 
             listing = JobListing(
                 company_id=company_id,
